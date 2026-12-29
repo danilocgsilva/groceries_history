@@ -35,6 +35,20 @@ groceries_api/
 ├── README.md
 └── tests/
     └── test_api.py
+
+frontend/
+├── src/
+│   ├── App.vue
+│   ├── main.ts
+│   ├── services/
+│   │   └── groceries.ts
+│   ├── types/
+│   │   └── grocery.ts
+│   └── style.css
+├── .env.example
+├── package.json
+├── package-lock.json
+└── vite.config.ts
 ```
 
 ## 📦 requirements.txt
@@ -359,6 +373,98 @@ pytest
 | GET    | `/health`        | Health check       |
 
 This is a clean, modular, and production-ready FastAPI CRUD API for groceries. You can extend it further with authentication, database migrations, or Docker deployment.
+
+## 🖥️ Vue.js frontend with TypeScript
+
+The frontend is a Vue 3 single-page application written in TypeScript and
+served in development by Vite. It uses the API above for grocery data; the API
+remains responsible for validation and persistence.
+
+### Prerequisites
+
+Node.js and npm are available in the current environment. Check their versions
+before getting started:
+
+```bash
+node --version
+npm --version
+```
+
+### Run the frontend
+
+From the repository root, install the frontend dependencies and create a local
+environment file:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+```
+
+The local environment file points the app at the FastAPI server:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Start the frontend development server:
+
+```bash
+npm run dev
+```
+
+In a second terminal, start the FastAPI server from the backend project
+directory:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Vite prints the local frontend URL when it starts. To verify the production
+bundle, run these commands from `frontend/`:
+
+```bash
+npm run build
+npm run preview
+```
+
+### Frontend organization and behavior
+
+- `frontend/src/types/grocery.ts` defines the TypeScript grocery model and API
+  payload types. A grocery response contains `id`, `name`, `category`,
+  `quantity`, `price`, `created_at`, and `updated_at`.
+- `frontend/src/services/groceries.ts` contains typed HTTP functions for
+  listing, creating, updating, and deleting groceries. Build request URLs
+  from `import.meta.env.VITE_API_BASE_URL`; list requests can use the API's
+  `name`, `category`, `skip`, and `limit` query parameters.
+- `frontend/src/App.vue` presents the grocery list and create/edit form, and
+  handles loading, empty, and API error states.
+
+The UI uses `POST /groceries/` to create, `GET /groceries/` to list,
+`GET /groceries/{id}` to fetch one, `PUT /groceries/{id}` to update, and
+`DELETE /groceries/{id}` to delete. The API returns `404` for missing grocery
+IDs.
+
+### Allowing browser requests to the API
+
+The development frontend and API use different local origins, so configure
+FastAPI CORS before making browser requests. Add the middleware after creating
+the `FastAPI` instance in `app/main.py`:
+
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+```
+
+For deployment, set the allowed origin to the actual frontend origin instead
+of allowing every origin.
 
 ## 📂 One class per file: tradeoffs
 
