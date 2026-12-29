@@ -17,8 +17,15 @@ groceries_api/
 │   ├── __init__.py
 │   ├── main.py
 │   ├── database.py
-│   ├── models.py
-│   ├── schemas.py
+│   ├── models/
+│   │   ├── __init__.py
+│   │   └── grocery.py
+│   ├── schemas/
+│   │   ├── __init__.py
+│   │   ├── grocery_base.py
+│   │   ├── grocery_create.py
+│   │   ├── grocery_update.py
+│   │   └── grocery_response.py
 │   ├── crud.py
 │   └── routers/
 │       ├── __init__.py
@@ -70,12 +77,12 @@ def get_db():
         db.close()
 ```
 
-## 🛢️ app/models.py
+## 🛢️ app/models/grocery.py
 
 ```python
 from sqlalchemy import Column, Integer, String, Float, DateTime
 from sqlalchemy.sql import func
-from .database import Base
+from ..database import Base
 
 class Grocery(Base):
     __tablename__ = "groceries"
@@ -92,27 +99,51 @@ class Grocery(Base):
         return f"<Grocery(id={self.id}, name='{self.name}')>"
 ```
 
-## 📋 app/schemas.py
+## 📋 Pydantic schemas
+
+Each schema class is in its own module. `GroceryCreate` and `GroceryResponse`
+reuse the shared fields from `GroceryBase`.
+
+### app/schemas/grocery_base.py
 
 ```python
-from pydantic import BaseModel, Field, validator
-from datetime import datetime
-from typing import Optional
+from pydantic import BaseModel, Field
 
 class GroceryBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     category: str = Field(..., min_length=1, max_length=50)
     quantity: int = Field(1, ge=1)
     price: float = Field(0.0, ge=0.0)
+```
+
+### app/schemas/grocery_create.py
+
+```python
+from .grocery_base import GroceryBase
 
 class GroceryCreate(GroceryBase):
     pass
+```
+
+### app/schemas/grocery_update.py
+
+```python
+from typing import Optional
+from pydantic import BaseModel, Field
 
 class GroceryUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
     category: Optional[str] = Field(None, min_length=1, max_length=50)
     quantity: Optional[int] = Field(None, ge=1)
     price: Optional[float] = Field(None, ge=0.0)
+```
+
+### app/schemas/grocery_response.py
+
+```python
+from datetime import datetime
+from typing import Optional
+from .grocery_base import GroceryBase
 
 class GroceryResponse(GroceryBase):
     id: int
@@ -128,7 +159,8 @@ class GroceryResponse(GroceryBase):
 ```python
 from sqlalchemy.orm import Session
 from .models import Grocery
-from .schemas import GroceryCreate, GroceryUpdate
+from .schemas.grocery_create import GroceryCreate
+from .schemas.grocery_update import GroceryUpdate
 from typing import List, Optional
 
 def get_grocery(db: Session, grocery_id: int) -> Optional[Grocery]:
@@ -178,7 +210,9 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 from .. import crud
 from ..database import get_db
-from ..schemas import GroceryCreate, GroceryUpdate, GroceryResponse
+from ..schemas.grocery_create import GroceryCreate
+from ..schemas.grocery_update import GroceryUpdate
+from ..schemas.grocery_response import GroceryResponse
 
 router = APIRouter(prefix="/groceries", tags=["Groceries"])
 
@@ -222,6 +256,7 @@ def delete_grocery(grocery_id: int, db: Session = Depends(get_db)):
 ```python
 from fastapi import FastAPI
 from .database import engine, Base
+from .models import Grocery
 from .routers import groceries
 
 Base.metadata.create_all(bind=engine)
@@ -243,6 +278,13 @@ def root():
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
+```
+
+`app/models/__init__.py` imports the model so importing `app.models` registers
+it with SQLAlchemy's metadata:
+
+```python
+from .grocery import Grocery
 ```
 
 ## 📝 .env
@@ -317,4 +359,12 @@ pytest
 | GET    | `/health`        | Health check       |
 
 This is a clean, modular, and production-ready FastAPI CRUD API for groceries. You can extend it further with authentication, database migrations, or Docker deployment.
+
+## 📂 One class per file: tradeoffs
+
+There is no problem with this organization. It is familiar in Java and PHP
+projects, makes individual classes easier to find, and can scale well as a
+project grows. The tradeoff is more files and imports to navigate; for a small
+application, keeping a few closely related schemas together can be simpler.
+Choose a consistent layout and avoid circular imports as the application grows.
 
