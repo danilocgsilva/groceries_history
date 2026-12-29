@@ -33,10 +33,16 @@ groceries_api/
 ├── requirements.txt
 ├── .env
 ├── README.md
-└── tests/
-    └── test_api.py
-
-frontend/
+├── tests/
+│   └── test_api.py
+├── .env.example
+├── .gitignore
+├── index.html
+├── package.json
+├── package-lock.json
+├── public/
+│   ├── favicon.svg
+│   └── icons.svg
 ├── src/
 │   ├── App.vue
 │   ├── main.ts
@@ -45,9 +51,9 @@ frontend/
 │   ├── types/
 │   │   └── grocery.ts
 │   └── style.css
-├── .env.example
-├── package.json
-├── package-lock.json
+├── tsconfig.app.json
+├── tsconfig.json
+├── tsconfig.node.json
 └── vite.config.ts
 ```
 
@@ -392,11 +398,10 @@ npm --version
 
 ### Run the frontend
 
-From the repository root, install the frontend dependencies and create a local
+From the repository root, install the dependencies and create a local
 environment file:
 
 ```bash
-cd frontend
 npm install
 cp .env.example .env.local
 ```
@@ -421,7 +426,7 @@ uvicorn app.main:app --reload
 ```
 
 Vite prints the local frontend URL when it starts. To verify the production
-bundle, run these commands from `frontend/`:
+bundle, run these commands from the repository root:
 
 ```bash
 npm run build
@@ -430,14 +435,14 @@ npm run preview
 
 ### Frontend organization and behavior
 
-- `frontend/src/types/grocery.ts` defines the TypeScript grocery model and API
+- `src/types/grocery.ts` defines the TypeScript grocery model and API
   payload types. A grocery response contains `id`, `name`, `category`,
   `quantity`, `price`, `created_at`, and `updated_at`.
-- `frontend/src/services/groceries.ts` contains typed HTTP functions for
+- `src/services/groceries.ts` contains typed HTTP functions for
   listing, creating, updating, and deleting groceries. Build request URLs
   from `import.meta.env.VITE_API_BASE_URL`; list requests can use the API's
   `name`, `category`, `skip`, and `limit` query parameters.
-- `frontend/src/App.vue` presents the grocery list and create/edit form, and
+- `src/App.vue` presents the grocery list and create/edit form, and
   handles loading, empty, and API error states.
 
 The UI uses `POST /groceries/` to create, `GET /groceries/` to list,
