@@ -383,8 +383,9 @@ This is a clean, modular, and production-ready FastAPI CRUD API for groceries. Y
 ## 🖥️ Vue.js frontend with TypeScript
 
 The frontend is a Vue 3 single-page application written in TypeScript and
-served in development by Vite. It uses the API above for grocery data; the API
-remains responsible for validation and persistence.
+served in development by Vite. Its Material Design interface is built with
+Vuetify and Material Design Icons. It uses the API above for grocery data; the
+API remains responsible for validation and persistence.
 
 ### Prerequisites
 
