@@ -1,0 +1,1 @@
+"""Groceries API application package."""
