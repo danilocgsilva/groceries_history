@@ -1,7 +1,9 @@
 from sqlalchemy.orm import Session
 
-from .models import Grocery
+from .models import Grocery, GroceryItem
 from .schemas.grocery_create import GroceryCreate
+from .schemas.grocery_item_create import GroceryItemCreate
+from .schemas.grocery_item_update import GroceryItemUpdate
 from .schemas.grocery_update import GroceryUpdate
 
 
@@ -19,6 +21,69 @@ def get_groceries(
     if name:
         query = query.filter(Grocery.name.ilike(f"%{name}%"))
     return query.offset(skip).limit(limit).all()
+
+
+def get_grocery_items(db: Session, grocery_id: int) -> list[GroceryItem]:
+    return (
+        db.query(GroceryItem)
+        .filter(GroceryItem.grocery_id == grocery_id)
+        .order_by(GroceryItem.id)
+        .all()
+    )
+
+
+def get_grocery_item(
+    db: Session,
+    grocery_id: int,
+    item_id: int,
+) -> GroceryItem | None:
+    return (
+        db.query(GroceryItem)
+        .filter(
+            GroceryItem.grocery_id == grocery_id,
+            GroceryItem.id == item_id,
+        )
+        .first()
+    )
+
+
+def create_grocery_item(
+    db: Session,
+    grocery_id: int,
+    item: GroceryItemCreate,
+) -> GroceryItem:
+    db_item = GroceryItem(grocery_id=grocery_id, **item.model_dump())
+    db.add(db_item)
+    db.commit()
+    db.refresh(db_item)
+    return db_item
+
+
+def update_grocery_item(
+    db: Session,
+    grocery_id: int,
+    item_id: int,
+    item: GroceryItemUpdate,
+) -> GroceryItem | None:
+    db_item = get_grocery_item(db, grocery_id, item_id)
+    if db_item is None:
+        return None
+
+    for field, value in item.model_dump(exclude_unset=True).items():
+        setattr(db_item, field, value)
+
+    db.commit()
+    db.refresh(db_item)
+    return db_item
+
+
+def delete_grocery_item(db: Session, grocery_id: int, item_id: int) -> bool:
+    db_item = get_grocery_item(db, grocery_id, item_id)
+    if db_item is None:
+        return False
+    db.delete(db_item)
+    db.commit()
+    return True
 
 
 def create_grocery(db: Session, grocery: GroceryCreate) -> Grocery:

@@ -8,3 +8,13 @@ export interface Grocery {
 export interface GroceryInput {
   name: string
 }
+
+export interface GroceryItem {
+  id: number
+  grocery_id: number
+  name: string
+}
+
+export interface GroceryItemInput {
+  name: string
+}

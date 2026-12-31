@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routers import groceries
+from .routers import groceries, grocery_items
 
 app = FastAPI(
     title="Grocery API",
@@ -21,6 +21,7 @@ app.add_middleware(
 )
 
 app.include_router(groceries.router)
+app.include_router(grocery_items.router)
 
 
 @app.get("/")

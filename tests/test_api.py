@@ -14,6 +14,7 @@ os.environ.setdefault(
 
 from app.database import Base, get_db
 from app.main import app
+from app.models import GroceryItem
 
 
 engine = create_engine(
@@ -116,3 +117,54 @@ def test_validation_and_filters():
     response = client.get("/groceries/", params={"name": "Ri"})
     assert response.status_code == 200
     assert len(response.json()) == 1
+
+
+def test_grocery_item_crud_and_parent_validation():
+    grocery = client.post("/groceries/", json={"name": "Milk"}).json()
+    grocery_id = grocery["id"]
+
+    assert client.post(
+        "/groceries/999/items/",
+        json={"name": "1 liter of brand A"},
+    ).status_code == 404
+
+    response = client.post(
+        f"/groceries/{grocery_id}/items/",
+        json={"name": "1 liter of brand A"},
+    )
+    assert response.status_code == 201
+    item = response.json()
+    item_id = item["id"]
+    assert item["name"] == "1 liter of brand A"
+    assert item["grocery_id"] == grocery_id
+
+    assert client.get(f"/groceries/{grocery_id}/items/").json() == [item]
+    assert client.get(f"/groceries/{grocery_id}/items/{item_id}").json() == item
+    assert client.get(f"/groceries/{grocery_id + 1}/items/{item_id}").status_code == 404
+
+    updated = client.put(
+        f"/groceries/{grocery_id}/items/{item_id}",
+        json={"name": "2 liters of brand B"},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["name"] == "2 liters of brand B"
+
+    assert client.delete(f"/groceries/{grocery_id}/items/{item_id}").status_code == 204
+    assert client.delete(f"/groceries/{grocery_id}/items/{item_id}").status_code == 404
+
+
+def test_deleting_grocery_cascades_to_items():
+    grocery = client.post("/groceries/", json={"name": "Milk"}).json()
+    grocery_id = grocery["id"]
+    assert client.post(
+        f"/groceries/{grocery_id}/items/",
+        json={"name": "1 liter of brand A"},
+    ).status_code == 201
+
+    assert client.delete(f"/groceries/{grocery_id}").status_code == 204
+
+    db = TestingSessionLocal()
+    try:
+        assert db.query(GroceryItem).filter_by(grocery_id=grocery_id).count() == 0
+    finally:
+        db.close()

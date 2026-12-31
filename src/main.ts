@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
 import '@mdi/font/css/materialdesignicons.css'
 import 'vuetify/styles'
 import './style.css'
@@ -33,6 +34,7 @@ import {
 } from 'vuetify/components'
 import * as directives from 'vuetify/directives'
 import { aliases, mdi } from 'vuetify/iconsets/mdi'
+import { router } from './router'
 
 const vuetify = createVuetify({
   components: {
@@ -95,4 +97,4 @@ const vuetify = createVuetify({
   },
 })
 
-createApp(App).use(vuetify).mount('#app')
+createApp(App).use(createPinia()).use(vuetify).use(router).mount('#app')

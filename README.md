@@ -19,17 +19,23 @@ groceries_api/
 │   ├── database.py
 │   ├── models/
 │   │   ├── __init__.py
-│   │   └── grocery.py
+│   │   ├── grocery.py
+│   │   └── grocery_item.py
 │   ├── schemas/
 │   │   ├── __init__.py
 │   │   ├── grocery_base.py
 │   │   ├── grocery_create.py
 │   │   ├── grocery_update.py
 │   │   └── grocery_response.py
+│   │   ├── grocery_item_base.py
+│   │   ├── grocery_item_create.py
+│   │   ├── grocery_item_update.py
+│   │   └── grocery_item_response.py
 │   ├── crud.py
 │   └── routers/
 │       ├── __init__.py
-│       └── groceries.py
+│       ├── groceries.py
+│       └── grocery_items.py
 ├── requirements.txt
 ├── .env
 ├── README.md
@@ -45,11 +51,15 @@ groceries_api/
 │   └── icons.svg
 ├── src/
 │   ├── App.vue
+│   ├── components/
+│   │   └── GroceryEditPage.vue
 │   ├── main.ts
 │   ├── services/
 │   │   └── groceries.ts
 │   ├── types/
 │   │   └── grocery.ts
+│   ├── stores/
+│   │   └── navigation.ts
 │   └── style.css
 ├── tsconfig.app.json
 ├── tsconfig.json
@@ -105,6 +115,10 @@ class Grocery(Base):
     def __repr__(self):
         return f"<Grocery(id={self.id}, name='{self.name}')>"
 ```
+
+Each grocery can have multiple `GroceryItem` records in the `grocery_item`
+table. Every item has a required `grocery_id` foreign key and a name, such as
+`1 liter of brand A`. Deleting a grocery also deletes its related items.
 
 ## 📋 Pydantic schemas
 
@@ -362,6 +376,11 @@ upgrade the schema. Create future revisions with
 | GET    | `/groceries/{id}`| Get grocery by ID  |
 | PUT    | `/groceries/{id}`| Update grocery     |
 | DELETE | `/groceries/{id}`| Delete grocery     |
+| GET    | `/groceries/{id}/items/` | List its grocery items |
+| POST   | `/groceries/{id}/items/` | Add a grocery item |
+| GET    | `/groceries/{id}/items/{item_id}` | Get an item |
+| PUT    | `/groceries/{id}/items/{item_id}` | Update an item |
+| DELETE | `/groceries/{id}/items/{item_id}` | Delete an item |
 | GET    | `/docs`          | Interactive docs   |
 | GET    | `/health`        | Health check       |
 
@@ -423,21 +442,30 @@ npm run preview
 
 ### Frontend organization and behavior
 
-- `src/types/grocery.ts` defines the TypeScript grocery model and API
-  payload types. A grocery response contains `id`, `name`, `created_at`,
-  and `updated_at`.
+- `src/types/grocery.ts` defines the grocery and grocery-item models and API
+  payload types. Grocery items have a required `grocery_id` relationship.
 - `src/services/groceries.ts` contains typed HTTP functions for
   listing, creating, updating, and deleting groceries. Build request URLs
   from `import.meta.env.VITE_API_BASE_URL`; list requests can use the API's
   `name`, `skip`, and `limit` query parameters.
-- `src/App.vue` presents the grocery list and create/edit form, and
-  handles loading, empty, and API error states. Its header button switches
-  between the light and dark themes and remembers the selected theme.
+- `src/App.vue` provides the shared app bar, theme toggle, and routed page
+  outlet. `src/components/GroceriesPage.vue` is the grocery list;
+  `src/components/GroceryEditPage.vue` edits a grocery and its related items.
+- Vue Router serves the list at `/groceries` and an editor at
+  `/groceries/{grocery_id}`. Direct links and browser back/forward navigation
+  work, and Pinia tracks the currently selected grocery.
+- The header button switches between light and dark themes and remembers the
+  selected theme.
 
 The UI uses `POST /groceries/` to create, `GET /groceries/` to list,
 `GET /groceries/{id}` to fetch one, `PUT /groceries/{id}` to update, and
 `DELETE /groceries/{id}` to delete. The API returns `404` for missing grocery
-IDs.
+IDs. Grocery items are nested under their parent grocery, so they cannot be
+created or managed without a valid grocery ID.
+
+When deploying the frontend with HTML5 history routing, configure the web
+server to serve `index.html` for unknown frontend paths such as
+`/groceries/123`.
 
 ### Allowing browser requests to the API
 

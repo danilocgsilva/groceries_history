@@ -1,3 +1,3 @@
-from . import groceries
+from . import groceries, grocery_items
 
-__all__ = ["groceries"]
+__all__ = ["groceries", "grocery_items"]
