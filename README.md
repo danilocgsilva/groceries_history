@@ -90,18 +90,15 @@ def get_db():
 ## 🛢️ app/models/grocery.py
 
 ```python
-from sqlalchemy import Column, Integer, String, Float, DateTime
+from sqlalchemy import Column, Integer, String, DateTime
 from sqlalchemy.sql import func
 from ..database import Base
 
 class Grocery(Base):
-    __tablename__ = "groceries"
+    __tablename__ = "grocery"
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), nullable=False)
-    category = Column(String(50), nullable=False)
-    quantity = Column(Integer, default=1)
-    price = Column(Float, default=0.0)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -117,13 +114,12 @@ reuse the shared fields from `GroceryBase`.
 ### app/schemas/grocery_base.py
 
 ```python
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 class GroceryBase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: str = Field(..., min_length=1, max_length=100)
-    category: str = Field(..., min_length=1, max_length=50)
-    quantity: int = Field(1, ge=1)
-    price: float = Field(0.0, ge=0.0)
 ```
 
 ### app/schemas/grocery_create.py
@@ -138,14 +134,12 @@ class GroceryCreate(GroceryBase):
 ### app/schemas/grocery_update.py
 
 ```python
-from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 class GroceryUpdate(BaseModel):
-    name: Optional[str] = Field(None, min_length=1, max_length=100)
-    category: Optional[str] = Field(None, min_length=1, max_length=50)
-    quantity: Optional[int] = Field(None, ge=1)
-    price: Optional[float] = Field(None, ge=0.0)
+    model_config = ConfigDict(extra="forbid")
+
+    name: str | None = Field(None, min_length=1, max_length=100)
 ```
 
 ### app/schemas/grocery_response.py
@@ -177,10 +171,8 @@ def get_grocery(db: Session, grocery_id: int) -> Optional[Grocery]:
     return db.query(Grocery).filter(Grocery.id == grocery_id).first()
 
 def get_groceries(db: Session, skip: int = 0, limit: int = 100,
-                  category: Optional[str] = None, name: Optional[str] = None) -> List[Grocery]:
+                  name: Optional[str] = None) -> List[Grocery]:
     query = db.query(Grocery)
-    if category:
-        query = query.filter(Grocery.category.ilike(f"%{category}%"))
     if name:
         query = query.filter(Grocery.name.ilike(f"%{name}%"))
     return query.offset(skip).limit(limit).all()
@@ -234,11 +226,10 @@ def create_grocery(grocery: GroceryCreate, db: Session = Depends(get_db)):
 def read_groceries(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    category: Optional[str] = None,
     name: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
-    return crud.get_groceries(db=db, skip=skip, limit=limit, category=category, name=name)
+    return crud.get_groceries(db=db, skip=skip, limit=limit, name=name)
 
 @router.get("/{grocery_id}", response_model=GroceryResponse)
 def read_grocery(grocery_id: int, db: Session = Depends(get_db)):
@@ -268,7 +259,7 @@ from fastapi import FastAPI
 from .routers import groceries
 
 app = FastAPI(
-    title="Groceries API",
+    title="Grocery API",
     description="A CRUD API for managing grocery items",
     version="1.0.0",
     docs_url="/docs",
@@ -279,7 +270,7 @@ app.include_router(groceries.router)
 
 @app.get("/")
 def root():
-    return {"message": "Welcome to the Groceries API", "docs": "/docs"}
+    return {"message": "Welcome to the Grocery API", "docs": "/docs"}
 
 @app.get("/health")
 def health_check():
@@ -296,7 +287,7 @@ from .grocery import Grocery
 ## 📝 .env
 
 ```env
-DATABASE_URL=postgresql+psycopg://user:password@host:5432/database
+DATABASE_URL=postgresql+psycopg://user:password@host:5432/groceries
 ```
 
 ## 🧪 tests/test_api.py
@@ -309,7 +300,7 @@ from app.main import app
 client = TestClient(app)
 
 def test_create_grocery():
-    payload = {"name": "Apple", "category": "Fruits", "quantity": 5, "price": 1.5}
+    payload = {"name": "Apple"}
     response = client.post("/groceries/", json=payload)
     assert response.status_code == 201
     assert response.json()["name"] == "Apple"
@@ -319,7 +310,7 @@ def test_read_groceries():
     assert response.status_code == 200
 
 def test_update_grocery():
-    response = client.put("/groceries/1", json={"price": 2.0})
+    response = client.put("/groceries/1", json={"name": "Green Apple"})
     assert response.status_code == 200
 
 def test_delete_grocery():
@@ -433,12 +424,12 @@ npm run preview
 ### Frontend organization and behavior
 
 - `src/types/grocery.ts` defines the TypeScript grocery model and API
-  payload types. A grocery response contains `id`, `name`, `category`,
-  `quantity`, `price`, `created_at`, and `updated_at`.
+  payload types. A grocery response contains `id`, `name`, `created_at`,
+  and `updated_at`.
 - `src/services/groceries.ts` contains typed HTTP functions for
   listing, creating, updating, and deleting groceries. Build request URLs
   from `import.meta.env.VITE_API_BASE_URL`; list requests can use the API's
-  `name`, `category`, `skip`, and `limit` query parameters.
+  `name`, `skip`, and `limit` query parameters.
 - `src/App.vue` presents the grocery list and create/edit form, and
   handles loading, empty, and API error states.
 

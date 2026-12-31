@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .routers import groceries
 
 app = FastAPI(
-    title="Groceries API",
+    title="Grocery API",
     description="A CRUD API for managing grocery items",
     version="1.0.0",
 )
@@ -25,7 +25,7 @@ app.include_router(groceries.router)
 
 @app.get("/")
 def root():
-    return {"message": "Welcome to the Groceries API", "docs": "/docs"}
+    return {"message": "Welcome to the Grocery API", "docs": "/docs"}
 
 
 @app.get("/health")

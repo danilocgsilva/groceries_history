@@ -68,23 +68,10 @@ body {
   margin-inline-end: 16px;
 }
 
-.item-price {
-  min-width: 56px;
-  margin-inline-end: 4px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
 .grocery-form {
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.form-fields {
-  margin-bottom: 4px;
 }
 
 .page-footer {

@@ -17,16 +17,13 @@ const editingId = ref<number | null>(null)
 
 const form = reactive<GroceryInput>({
   name: '',
-  category: '',
-  quantity: 1,
-  price: 0,
 })
 
 const formTitle = computed(() => (editingId.value === null ? 'Add an item' : 'Edit item'))
 
 function resetForm() {
   editingId.value = null
-  Object.assign(form, { name: '', category: '', quantity: 1, price: 0 })
+  Object.assign(form, { name: '' })
 }
 
 async function loadGroceries() {
@@ -45,9 +42,6 @@ function startEditing(grocery: Grocery) {
   editingId.value = grocery.id
   Object.assign(form, {
     name: grocery.name,
-    category: grocery.category,
-    quantity: grocery.quantity,
-    price: grocery.price,
   })
   error.value = ''
 }
@@ -57,9 +51,6 @@ async function saveGrocery() {
   error.value = ''
   const input: GroceryInput = {
     name: form.name.trim(),
-    category: form.category.trim(),
-    quantity: Number(form.quantity),
-    price: Number(form.price),
   }
 
   try {
@@ -128,7 +119,7 @@ onMounted(loadGroceries)
             </v-chip>
             <h1 class="hero-title">Good food,<br /><span class="text-primary">well gathered.</span></h1>
             <p class="text-body-1 text-medium-emphasis mb-0">
-              Keep track of what you need, what you have, and what it costs.
+              Keep a simple list of the groceries you need.
             </p>
           </div>
           <v-sheet class="hero-note pa-5 pa-md-6" color="secondary" rounded="xl">
@@ -198,7 +189,6 @@ onMounted(loadGroceries)
                     v-for="grocery in groceries"
                     :key="grocery.id"
                     class="grocery-row px-5 px-md-6"
-                    lines="two"
                   >
                     <template #prepend>
                       <v-avatar class="item-avatar" color="secondary" size="44">
@@ -208,12 +198,8 @@ onMounted(loadGroceries)
                       </v-avatar>
                     </template>
                     <v-list-item-title class="font-weight-medium">{{ grocery.name }}</v-list-item-title>
-                    <v-list-item-subtitle>
-                      {{ grocery.category }} <span aria-hidden="true">·</span> Qty {{ grocery.quantity }}
-                    </v-list-item-subtitle>
                     <template #append>
                       <div class="d-flex align-center ga-1">
-                        <span class="item-price">{{ grocery.price.toFixed(2) }}</span>
                         <v-btn
                           :aria-label="`Edit ${grocery.name}`"
                           icon="mdi-pencil-outline"
@@ -265,44 +251,6 @@ onMounted(loadGroceries)
                     required
                     variant="outlined"
                   />
-                  <v-text-field
-                    v-model="form.category"
-                    autocomplete="off"
-                    label="Category"
-                    maxlength="50"
-                    name="category"
-                    prepend-inner-icon="mdi-tag-outline"
-                    required
-                    variant="outlined"
-                  />
-                  <v-row class="form-fields" density="compact">
-                    <v-col cols="6">
-                      <v-text-field
-                        v-model.number="form.quantity"
-                        label="Quantity"
-                        min="1"
-                        name="quantity"
-                        prepend-inner-icon="mdi-counter"
-                        required
-                        step="1"
-                        type="number"
-                        variant="outlined"
-                      />
-                    </v-col>
-                    <v-col cols="6">
-                      <v-text-field
-                        v-model.number="form.price"
-                        label="Price"
-                        min="0"
-                        name="price"
-                        prepend-inner-icon="mdi-cash-multiple"
-                        required
-                        step="0.01"
-                        type="number"
-                        variant="outlined"
-                      />
-                    </v-col>
-                  </v-row>
                   <v-btn
                     block
                     color="primary"

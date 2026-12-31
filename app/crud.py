@@ -13,12 +13,9 @@ def get_groceries(
     db: Session,
     skip: int = 0,
     limit: int = 100,
-    category: str | None = None,
     name: str | None = None,
 ) -> list[Grocery]:
     query = db.query(Grocery)
-    if category:
-        query = query.filter(Grocery.category.ilike(f"%{category}%"))
     if name:
         query = query.filter(Grocery.name.ilike(f"%{name}%"))
     return query.offset(skip).limit(limit).all()

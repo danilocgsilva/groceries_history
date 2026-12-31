@@ -45,12 +45,15 @@ def setup_function():
 def test_create_and_read_grocery():
     response = client.post(
         "/groceries/",
-        json={"name": "Apple", "category": "Fruits", "quantity": 5, "price": 1.5},
+        json={"name": "Apple"},
     )
     assert response.status_code == 201
     created = response.json()
     assert created["name"] == "Apple"
     assert created["id"] == 1
+    assert "price" not in created
+    assert "category" not in created
+    assert "quantity" not in created
 
     response = client.get("/groceries/")
     assert response.status_code == 200
@@ -60,19 +63,29 @@ def test_create_and_read_grocery():
 def test_update_grocery():
     created = client.post(
         "/groceries/",
-        json={"name": "Milk", "category": "Dairy", "quantity": 1, "price": 3.0},
+        json={"name": "Milk"},
     ).json()
 
-    response = client.put(f"/groceries/{created['id']}", json={"price": 3.5, "quantity": 2})
+    assert client.put(
+        f"/groceries/{created['id']}",
+        json={"price": 3.5},
+    ).status_code == 422
+
+    for unsupported_field in ({"category": "Dairy"}, {"quantity": 2}):
+        assert client.put(
+            f"/groceries/{created['id']}",
+            json=unsupported_field,
+        ).status_code == 422
+
+    response = client.put(f"/groceries/{created['id']}", json={"name": "Oat milk"})
     assert response.status_code == 200
-    assert response.json()["price"] == 3.5
-    assert response.json()["quantity"] == 2
+    assert response.json()["name"] == "Oat milk"
 
 
 def test_delete_grocery_and_missing_item():
     created = client.post(
         "/groceries/",
-        json={"name": "Bread", "category": "Bakery", "quantity": 1, "price": 2.0},
+        json={"name": "Bread"},
     ).json()
 
     response = client.delete(f"/groceries/{created['id']}")
@@ -84,14 +97,22 @@ def test_delete_grocery_and_missing_item():
 def test_validation_and_filters():
     client.post(
         "/groceries/",
-        json={"name": "Rice", "category": "Pantry", "quantity": 1, "price": 4.0},
+        json={"name": "Rice"},
     )
 
     assert client.post(
         "/groceries/",
-        json={"name": "", "category": "Pantry", "quantity": 1, "price": 4.0},
+        json={"name": ""},
+    ).status_code == 422
+    assert client.post(
+        "/groceries/",
+        json={"name": "Beans", "category": "Pantry"},
+    ).status_code == 422
+    assert client.post(
+        "/groceries/",
+        json={"name": "Beans", "quantity": 2},
     ).status_code == 422
 
-    response = client.get("/groceries/", params={"category": "pan"})
+    response = client.get("/groceries/", params={"name": "Ri"})
     assert response.status_code == 200
     assert len(response.json()) == 1

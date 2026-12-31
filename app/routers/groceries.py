@@ -7,7 +7,7 @@ from ..schemas.grocery_create import GroceryCreate
 from ..schemas.grocery_response import GroceryResponse
 from ..schemas.grocery_update import GroceryUpdate
 
-router = APIRouter(prefix="/groceries", tags=["Groceries"])
+router = APIRouter(prefix="/groceries", tags=["Grocery"])
 
 
 @router.post("/", response_model=GroceryResponse, status_code=status.HTTP_201_CREATED)
@@ -19,7 +19,6 @@ def create_grocery(grocery: GroceryCreate, db: Session = Depends(get_db)):
 def read_groceries(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
-    category: str | None = None,
     name: str | None = None,
     db: Session = Depends(get_db),
 ):
@@ -27,7 +26,6 @@ def read_groceries(
         db=db,
         skip=skip,
         limit=limit,
-        category=category,
         name=name,
     )
 
