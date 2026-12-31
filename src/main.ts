@@ -76,6 +76,16 @@ const vuetify = createVuetify({
           error: '#b3261e',
         },
       },
+      grocerDark: {
+        dark: true,
+        colors: {
+          primary: '#a7d8b6',
+          secondary: '#27372d',
+          background: '#111713',
+          surface: '#1a221d',
+          error: '#f2b8b5',
+        },
+      },
     },
   },
   icons: {

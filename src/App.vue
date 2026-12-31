@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useTheme } from 'vuetify'
 import {
   createGrocery,
   deleteGrocery,
@@ -7,6 +8,12 @@ import {
   updateGrocery,
 } from './services/groceries'
 import type { Grocery, GroceryInput } from './types/grocery'
+
+const theme = useTheme()
+const themeStorageKey = 'grocer-theme'
+const savedTheme = localStorage.getItem(themeStorageKey)
+if (savedTheme === 'grocerDark') void theme.change(savedTheme, false)
+const isDarkTheme = computed(() => theme.global.name.value === 'grocerDark')
 
 const groceries = ref<Grocery[]>([])
 const loading = ref(true)
@@ -20,6 +27,12 @@ const form = reactive<GroceryInput>({
 })
 
 const formTitle = computed(() => (editingId.value === null ? 'Add an item' : 'Edit item'))
+
+async function toggleTheme() {
+  const nextTheme = isDarkTheme.value ? 'grocer' : 'grocerDark'
+  await theme.change(nextTheme)
+  localStorage.setItem(themeStorageKey, nextTheme)
+}
 
 function resetForm() {
   editingId.value = null
@@ -98,9 +111,20 @@ onMounted(loadGroceries)
           </v-avatar>
           <span class="text-h6 font-weight-bold">grocer<span class="text-primary">.</span></span>
         </a>
-        <v-chip color="primary" prepend-icon="mdi-format-list-checks" size="small" variant="tonal">
-          Your pantry, in good order
-        </v-chip>
+        <div class="d-flex align-center ga-2">
+          <v-chip color="primary" prepend-icon="mdi-format-list-checks" size="small" variant="tonal">
+            Your pantry, in good order
+          </v-chip>
+          <v-btn
+            :aria-label="isDarkTheme ? 'Switch to light theme' : 'Switch to dark theme'"
+            :aria-pressed="isDarkTheme"
+            :icon="isDarkTheme ? 'mdi-weather-sunny' : 'mdi-weather-night'"
+            :title="isDarkTheme ? 'Switch to light theme' : 'Switch to dark theme'"
+            color="primary"
+            variant="text"
+            @click="toggleTheme"
+          />
+        </div>
       </v-container>
     </v-app-bar>
 

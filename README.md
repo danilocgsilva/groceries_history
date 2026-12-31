@@ -431,7 +431,8 @@ npm run preview
   from `import.meta.env.VITE_API_BASE_URL`; list requests can use the API's
   `name`, `skip`, and `limit` query parameters.
 - `src/App.vue` presents the grocery list and create/edit form, and
-  handles loading, empty, and API error states.
+  handles loading, empty, and API error states. Its header button switches
+  between the light and dark themes and remembers the selected theme.
 
 The UI uses `POST /groceries/` to create, `GET /groceries/` to list,
 `GET /groceries/{id}` to fetch one, `PUT /groceries/{id}` to update, and
