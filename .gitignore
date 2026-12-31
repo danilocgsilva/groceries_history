@@ -25,3 +25,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+alembic/__pycache__/
+alembic/versions/__pycache__/
+app/__pycache__/
+app/__pycache__/database.cpython-311.pyc
+app/__pycache__/main.cpython-311.pyc
+tests/__pycache__/test_api.cpython-311-pytest-8.4.2.pyc
+.gitignore
+tests/__pycache__/test_api.cpython-311.pyc

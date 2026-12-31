@@ -59,14 +59,8 @@ groceries_api/
 
 ## 📦 requirements.txt
 
-```txt
-fastapi==0.104.1
-uvicorn==0.24.0
-sqlalchemy==2.0.23
-pydantic==2.5.2
-python-dotenv==1.0.0
-httpx==0.25.2
-```
+The backend dependencies, including Alembic and the PostgreSQL driver, are
+listed in `requirements.txt`.
 
 ## 🗄️ app/database.py
 
@@ -78,12 +72,8 @@ import os
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./groceries.db")
-
-engine = create_engine(
-    DATABASE_URL, 
-    connect_args={"check_same_thread": False} if "sqlite" in DATABASE_URL else {}
-)
+DATABASE_URL = os.environ["DATABASE_URL"]
+engine = create_engine(DATABASE_URL)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -275,11 +265,7 @@ def delete_grocery(grocery_id: int, db: Session = Depends(get_db)):
 
 ```python
 from fastapi import FastAPI
-from .database import engine, Base
-from .models import Grocery
 from .routers import groceries
-
-Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Groceries API",
@@ -310,7 +296,7 @@ from .grocery import Grocery
 ## 📝 .env
 
 ```env
-DATABASE_URL=sqlite:///./groceries.db
+DATABASE_URL=postgresql+psycopg://user:password@host:5432/database
 ```
 
 ## 🧪 tests/test_api.py
@@ -347,12 +333,22 @@ def test_delete_grocery():
 # Install dependencies
 pip install -r requirements.txt
 
+# Configure PostgreSQL in .env (see .env.example), then apply migrations
+alembic upgrade head
+
 # Run the server
 uvicorn app.main:app --reload
 
 # Run tests
 pytest
 ```
+
+`DATABASE_URL` must be a PostgreSQL SQLAlchemy URL, for example
+`postgresql+psycopg://user:password@host:5432/database`. The application no
+longer creates tables at startup; use `alembic upgrade head` to create or
+upgrade the schema. Create future revisions with
+`alembic revision --autogenerate -m "description"` and apply them with
+`alembic upgrade head`.
 
 ## ✅ Features
 

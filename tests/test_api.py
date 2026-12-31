@@ -1,7 +1,16 @@
+import os
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
+# The API's configured engine is not used by these tests; requests use the
+# in-memory SQLite engine below.
+os.environ.setdefault(
+    "DATABASE_URL",
+    "postgresql+psycopg://test:test@localhost/test",
+)
 
 from app.database import Base, get_db
 from app.main import app
