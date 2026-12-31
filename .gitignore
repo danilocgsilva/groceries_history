@@ -32,3 +32,8 @@ tests/__pycache__/
 .gitignore
 tests/
 app/
+!app/
+!app/models/
+!app/models/grocery_item.py
+app/__pycache__/
+app/models/__pycache__/
