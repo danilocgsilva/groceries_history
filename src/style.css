@@ -64,10 +64,6 @@ body {
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
-.item-avatar {
-  margin-inline-end: 16px;
-}
-
 .grocery-form {
   display: flex;
   flex-direction: column;

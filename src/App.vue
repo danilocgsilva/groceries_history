@@ -214,13 +214,6 @@ onMounted(loadGroceries)
                     :key="grocery.id"
                     class="grocery-row px-5 px-md-6"
                   >
-                    <template #prepend>
-                      <v-avatar class="item-avatar" color="secondary" size="44">
-                        <span class="text-subtitle-1 font-weight-medium text-primary">
-                          {{ grocery.name.trim().charAt(0).toUpperCase() || '?' }}
-                        </span>
-                      </v-avatar>
-                    </template>
                     <v-list-item-title class="font-weight-medium">{{ grocery.name }}</v-list-item-title>
                     <template #append>
                       <div class="d-flex align-center ga-1">
