@@ -67,32 +67,6 @@ onMounted(loadFamilies)
 
 <template>
   <v-container class="page-container py-8 py-md-12">
-    <section class="hero">
-      <div>
-        <v-chip
-          class="mb-5"
-          color="primary"
-          prepend-icon="mdi-account-group-outline"
-          size="small"
-          variant="tonal"
-        >
-          Household groups
-        </v-chip>
-        <h1 class="hero-title">Families,<br /><span class="text-primary">well gathered.</span></h1>
-        <p class="text-body-1 text-medium-emphasis mb-0">
-          Create and manage your families.
-        </p>
-      </div>
-      <v-sheet class="hero-note pa-5 pa-md-6" color="secondary" rounded="xl">
-        <v-avatar color="white" size="44" class="mb-4">
-          <v-icon color="primary" icon="mdi-account-multiple-outline" />
-        </v-avatar>
-        <p class="text-subtitle-1 font-weight-medium mb-1">A place for every family</p>
-        <p class="text-body-2 text-medium-emphasis mb-0">
-          Family details can be updated at any time.
-        </p>
-      </v-sheet>
-    </section>
 
     <v-alert v-if="error" class="mb-6" type="error" variant="tonal" role="alert">
       {{ error }}

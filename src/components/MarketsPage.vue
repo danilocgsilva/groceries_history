@@ -69,32 +69,6 @@ onMounted(loadMarkets)
 
 <template>
   <v-container class="page-container py-8 py-md-12">
-    <section class="hero">
-      <div>
-        <v-chip
-          class="mb-5"
-          color="primary"
-          prepend-icon="mdi-store-outline"
-          size="small"
-          variant="tonal"
-        >
-          Shopping places
-        </v-chip>
-        <h1 class="hero-title">Markets,<br /><span class="text-primary">all mapped out.</span></h1>
-        <p class="text-body-1 text-medium-emphasis mb-0">
-          Create and manage your markets.
-        </p>
-      </div>
-      <v-sheet class="hero-note pa-5 pa-md-6" color="secondary" rounded="xl">
-        <v-avatar color="white" size="44" class="mb-4">
-          <v-icon color="primary" icon="mdi-storefront-outline" />
-        </v-avatar>
-        <p class="text-subtitle-1 font-weight-medium mb-1">A place for every market</p>
-        <p class="text-body-2 text-medium-emphasis mb-0">
-          Market details can be updated at any time.
-        </p>
-      </v-sheet>
-    </section>
 
     <v-alert v-if="error" class="mb-6" type="error" variant="tonal" role="alert">
       {{ error }}

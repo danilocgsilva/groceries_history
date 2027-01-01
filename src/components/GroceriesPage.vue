@@ -72,32 +72,6 @@ onMounted(loadGroceries)
 
 <template>
   <v-container class="page-container py-8 py-md-12">
-    <section class="hero">
-      <div>
-        <v-chip
-          class="mb-5"
-          color="primary"
-          prepend-icon="mdi-sprout"
-          size="small"
-          variant="tonal"
-        >
-          The everyday list
-        </v-chip>
-        <h1 class="hero-title">Good food,<br /><span class="text-primary">well gathered.</span></h1>
-        <p class="text-body-1 text-medium-emphasis mb-0">
-          Keep a simple list of the groceries you need.
-        </p>
-      </div>
-      <v-sheet class="hero-note pa-5 pa-md-6" color="secondary" rounded="xl">
-        <v-avatar color="white" size="44" class="mb-4">
-          <v-icon color="primary" icon="mdi-basket-outline" />
-        </v-avatar>
-        <p class="text-subtitle-1 font-weight-medium mb-1">A simpler way to shop</p>
-        <p class="text-body-2 text-medium-emphasis mb-0">
-          Everything on your list, all in one place.
-        </p>
-      </v-sheet>
-    </section>
 
     <v-alert v-if="error" class="mb-6" type="error" variant="tonal" role="alert">
       {{ error }}
