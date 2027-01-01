@@ -159,13 +159,18 @@ onMounted(loadGroceries)
                 <v-list-item-title class="font-weight-medium">{{ grocery.name }}</v-list-item-title>
                 <template #append>
                   <div class="d-flex align-center ga-1">
-                    <v-btn
-                      :aria-label="`Edit ${grocery.name}`"
-                      icon="mdi-pencil-outline"
-                      size="small"
-                      variant="text"
-                      @click="openGrocery(grocery)"
-                    />
+                    <v-tooltip location="top" text="Edit groceries and its possible variations">
+                      <template #activator="{ props: tooltipProps }">
+                        <v-btn
+                          v-bind="tooltipProps"
+                          :aria-label="`Edit ${grocery.name}`"
+                          icon="mdi-pencil-outline"
+                          size="small"
+                          variant="text"
+                          @click="openGrocery(grocery)"
+                        />
+                      </template>
+                    </v-tooltip>
                     <v-btn
                       :aria-label="`Delete ${grocery.name}`"
                       :disabled="deletingId === grocery.id"
@@ -225,10 +230,5 @@ onMounted(loadGroceries)
         </v-card>
       </v-col>
     </v-row>
-
-    <footer class="page-footer d-flex justify-space-between text-caption text-medium-emphasis py-6">
-      <span>Good things, gathered.</span>
-      <span>Groceries made simple</span>
-    </footer>
   </v-container>
 </template>

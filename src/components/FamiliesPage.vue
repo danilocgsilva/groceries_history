@@ -220,10 +220,5 @@ onMounted(loadFamilies)
         </v-card>
       </v-col>
     </v-row>
-
-    <footer class="page-footer d-flex justify-space-between text-caption text-medium-emphasis py-6">
-      <span>Good things, gathered.</span>
-      <span>Families made simple</span>
-    </footer>
   </v-container>
 </template>

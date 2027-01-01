@@ -32,6 +32,7 @@ import {
   VRow,
   VSheet,
   VTextField,
+  VTooltip,
 } from 'vuetify/components'
 import * as directives from 'vuetify/directives'
 import { aliases, mdi } from 'vuetify/iconsets/mdi'
@@ -65,6 +66,7 @@ const vuetify = createVuetify({
     VRow,
     VSheet,
     VTextField,
+    VTooltip,
   },
   directives,
   theme: {
