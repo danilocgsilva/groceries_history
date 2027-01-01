@@ -120,6 +120,10 @@ Each grocery can have multiple `GroceryItem` records in the `grocery_item`
 table. Every item has a required `grocery_id` foreign key and a name, such as
 `1 liter of brand A`. Deleting a grocery also deletes its related items.
 
+The independent `Family` entity is stored in the `family` table with a required
+name and creation/update timestamps. It has no relationships to other entities
+yet. Apply migration `0005_add_family` to create the table.
+
 ## 📋 Pydantic schemas
 
 Each schema class is in its own module. `GroceryCreate` and `GroceryResponse`
@@ -292,10 +296,12 @@ def health_check():
 ```
 
 `app/models/__init__.py` imports the model so importing `app.models` registers
-it with SQLAlchemy's metadata:
+the entities with SQLAlchemy's metadata:
 
 ```python
+from .family import Family
 from .grocery import Grocery
+from .grocery_item import GroceryItem
 ```
 
 ## 📝 .env
@@ -376,6 +382,11 @@ upgrade the schema. Create future revisions with
 | GET    | `/groceries/{id}`| Get grocery by ID  |
 | PUT    | `/groceries/{id}`| Update grocery     |
 | DELETE | `/groceries/{id}`| Delete grocery     |
+| POST   | `/families/`     | Create family      |
+| GET    | `/families/`     | List families      |
+| GET    | `/families/{id}` | Get family by ID   |
+| PUT    | `/families/{id}` | Update family      |
+| DELETE | `/families/{id}` | Delete family      |
 | GET    | `/groceries/{id}/items/` | List its grocery items |
 | POST   | `/groceries/{id}/items/` | Add a grocery item |
 | GET    | `/groceries/{id}/items/{item_id}` | Get an item |
@@ -384,14 +395,15 @@ upgrade the schema. Create future revisions with
 | GET    | `/docs`          | Interactive docs   |
 | GET    | `/health`        | Health check       |
 
-This is a clean, modular, and production-ready FastAPI CRUD API for groceries. You can extend it further with authentication, database migrations, or Docker deployment.
+This is a clean, modular FastAPI CRUD API for groceries and families. You can
+extend it further with authentication or Docker deployment.
 
 ## 🖥️ Vue.js frontend with TypeScript
 
 The frontend is a Vue 3 single-page application written in TypeScript and
 served in development by Vite. Its Material Design interface is built with
-Vuetify and Material Design Icons. It uses the API above for grocery data; the
-API remains responsible for validation and persistence.
+Vuetify and Material Design Icons. It uses the API above for grocery and family
+data; the API remains responsible for validation and persistence.
 
 ### Prerequisites
 
@@ -442,18 +454,20 @@ npm run preview
 
 ### Frontend organization and behavior
 
-- `src/types/grocery.ts` defines the grocery and grocery-item models and API
-  payload types. Grocery items have a required `grocery_id` relationship.
-- `src/services/groceries.ts` contains typed HTTP functions for
-  listing, creating, updating, and deleting groceries. Build request URLs
-  from `import.meta.env.VITE_API_BASE_URL`; list requests can use the API's
-  `name`, `skip`, and `limit` query parameters.
+- `src/types/grocery.ts` and `src/types/family.ts` define the entity models
+  and API payload types. Grocery items have a required `grocery_id`
+  relationship; Family is currently independent.
+- `src/services/groceries.ts` and `src/services/families.ts` contain typed
+  CRUD functions. `src/services/api.ts` builds request URLs from
+  `import.meta.env.VITE_API_BASE_URL` and reports API errors.
 - `src/App.vue` provides the shared app bar, theme toggle, and routed page
   outlet. `src/components/GroceriesPage.vue` is the grocery list;
   `src/components/GroceryEditPage.vue` edits a grocery and its related items.
-- Vue Router serves the list at `/groceries` and an editor at
-  `/groceries/{grocery_id}`. Direct links and browser back/forward navigation
-  work, and Pinia tracks the currently selected grocery.
+  `src/components/FamiliesPage.vue` and `src/components/FamilyEditPage.vue`
+  provide Family CRUD.
+- Vue Router serves groceries at `/groceries` and `/groceries/{grocery_id}`,
+  and families at `/families` and `/families/{family_id}`. The navigation menu
+  links between the sections and provides a back action.
 - The header button switches between light and dark themes and remembers the
   selected theme.
 
@@ -462,6 +476,9 @@ The UI uses `POST /groceries/` to create, `GET /groceries/` to list,
 `DELETE /groceries/{id}` to delete. The API returns `404` for missing grocery
 IDs. Grocery items are nested under their parent grocery, so they cannot be
 created or managed without a valid grocery ID.
+
+Family CRUD uses `POST /families/`, `GET /families/`,
+`GET /families/{id}`, `PUT /families/{id}`, and `DELETE /families/{id}`.
 
 When deploying the frontend with HTML5 history routing, configure the web
 server to serve `index.html` for unknown frontend paths such as

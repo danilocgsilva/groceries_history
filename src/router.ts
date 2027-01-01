@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import FamiliesPage from './components/FamiliesPage.vue'
+import FamilyEditPage from './components/FamilyEditPage.vue'
 import GroceryEditPage from './components/GroceryEditPage.vue'
 import GroceriesPage from './components/GroceriesPage.vue'
 
@@ -14,6 +16,23 @@ export const router = createRouter({
       path: '/groceries',
       name: 'groceries',
       component: GroceriesPage,
+    },
+    {
+      path: '/families',
+      name: 'families',
+      component: FamiliesPage,
+    },
+    {
+      path: '/families/:familyId',
+      name: 'family-edit',
+      component: FamilyEditPage,
+      props: (route) => ({ familyId: Number(route.params.familyId) }),
+      beforeEnter: (route) => {
+        const familyId = Number(route.params.familyId)
+        if (!Number.isSafeInteger(familyId) || familyId < 1) {
+          return { name: 'families' }
+        }
+      },
     },
     {
       path: '/groceries/:groceryId',

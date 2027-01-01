@@ -1,10 +1,54 @@
 from sqlalchemy.orm import Session
 
-from .models import Grocery, GroceryItem
+from .models import Family, Grocery, GroceryItem
+from .schemas.family_create import FamilyCreate
+from .schemas.family_update import FamilyUpdate
 from .schemas.grocery_create import GroceryCreate
 from .schemas.grocery_item_create import GroceryItemCreate
 from .schemas.grocery_item_update import GroceryItemUpdate
 from .schemas.grocery_update import GroceryUpdate
+
+
+def get_family(db: Session, family_id: int) -> Family | None:
+    return db.query(Family).filter(Family.id == family_id).first()
+
+
+def get_families(db: Session) -> list[Family]:
+    return db.query(Family).order_by(Family.id).all()
+
+
+def create_family(db: Session, family: FamilyCreate) -> Family:
+    db_family = Family(**family.model_dump())
+    db.add(db_family)
+    db.commit()
+    db.refresh(db_family)
+    return db_family
+
+
+def update_family(
+    db: Session,
+    family_id: int,
+    family: FamilyUpdate,
+) -> Family | None:
+    db_family = get_family(db, family_id)
+    if db_family is None:
+        return None
+
+    for field, value in family.model_dump(exclude_unset=True).items():
+        setattr(db_family, field, value)
+
+    db.commit()
+    db.refresh(db_family)
+    return db_family
+
+
+def delete_family(db: Session, family_id: int) -> bool:
+    db_family = get_family(db, family_id)
+    if db_family is None:
+        return False
+    db.delete(db_family)
+    db.commit()
+    return True
 
 
 def get_grocery(db: Session, grocery_id: int) -> Grocery | None:

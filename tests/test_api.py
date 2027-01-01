@@ -14,7 +14,7 @@ os.environ.setdefault(
 
 from app.database import Base, get_db
 from app.main import app
-from app.models import GroceryItem
+from app.models import Family, GroceryItem
 
 
 engine = create_engine(
@@ -41,6 +41,32 @@ client = TestClient(app)
 def setup_function():
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
+
+
+def test_family_is_an_independent_entity():
+    assert Family.__tablename__ == "family"
+    assert not Family.__table__.foreign_keys
+    assert not Family.__mapper__.relationships
+
+
+def test_family_crud():
+    response = client.post("/families/", json={"name": "Smith"})
+    assert response.status_code == 201
+    created = response.json()
+    family_id = created["id"]
+    assert created["name"] == "Smith"
+
+    assert client.get("/families/").json() == [created]
+    assert client.get(f"/families/{family_id}").json() == created
+    assert client.post("/families/", json={"name": "", "extra": "no"}).status_code == 422
+
+    updated = client.put(f"/families/{family_id}", json={"name": "Jones"})
+    assert updated.status_code == 200
+    assert updated.json()["name"] == "Jones"
+
+    assert client.delete(f"/families/{family_id}").status_code == 204
+    assert client.get(f"/families/{family_id}").status_code == 404
+    assert client.delete(f"/families/{family_id}").status_code == 404
 
 
 def test_create_and_read_grocery():

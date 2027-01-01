@@ -27,6 +27,33 @@ async function toggleTheme() {
           <span class="text-h6 font-weight-bold">grocer<span class="text-primary">.</span></span>
         </RouterLink>
         <div class="d-flex align-center ga-2">
+          <nav class="d-none d-md-flex align-center ga-1" aria-label="Main navigation">
+            <v-btn :to="{ name: 'groceries' }" exact variant="text">Groceries</v-btn>
+            <v-btn :to="{ name: 'families' }" exact variant="text">Families</v-btn>
+          </nav>
+          <v-menu>
+            <template #activator="{ props: menuProps }">
+              <v-btn
+                class="d-md-none"
+                v-bind="menuProps"
+                aria-label="Open navigation menu"
+                icon="mdi-menu"
+                variant="text"
+              />
+            </template>
+            <v-list density="compact">
+              <v-list-item
+                :to="{ name: 'groceries' }"
+                prepend-icon="mdi-cart-outline"
+                title="Groceries"
+              />
+              <v-list-item
+                :to="{ name: 'families' }"
+                prepend-icon="mdi-account-group-outline"
+                title="Families"
+              />
+            </v-list>
+          </v-menu>
           <v-chip color="primary" prepend-icon="mdi-format-list-checks" size="small" variant="tonal">
             Your pantry, in good order
           </v-chip>
