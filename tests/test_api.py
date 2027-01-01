@@ -14,7 +14,7 @@ os.environ.setdefault(
 
 from app.database import Base, get_db
 from app.main import app
-from app.models import Family, GroceryItem
+from app.models import Family, GroceryItem, Market
 
 
 engine = create_engine(
@@ -67,6 +67,32 @@ def test_family_crud():
     assert client.delete(f"/families/{family_id}").status_code == 204
     assert client.get(f"/families/{family_id}").status_code == 404
     assert client.delete(f"/families/{family_id}").status_code == 404
+
+
+def test_market_is_an_independent_entity():
+    assert Market.__tablename__ == "market"
+    assert not Market.__table__.foreign_keys
+    assert not Market.__mapper__.relationships
+
+
+def test_market_crud():
+    response = client.post("/markets/", json={"name": "Fresh Mart"})
+    assert response.status_code == 201
+    created = response.json()
+    market_id = created["id"]
+    assert created["name"] == "Fresh Mart"
+
+    assert client.get("/markets/").json() == [created]
+    assert client.get(f"/markets/{market_id}").json() == created
+    assert client.post("/markets/", json={"name": "", "extra": "no"}).status_code == 422
+
+    updated = client.put(f"/markets/{market_id}", json={"name": "Corner Market"})
+    assert updated.status_code == 200
+    assert updated.json()["name"] == "Corner Market"
+
+    assert client.delete(f"/markets/{market_id}").status_code == 204
+    assert client.get(f"/markets/{market_id}").status_code == 404
+    assert client.delete(f"/markets/{market_id}").status_code == 404
 
 
 def test_create_and_read_grocery():

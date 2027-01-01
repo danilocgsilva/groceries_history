@@ -124,6 +124,10 @@ The independent `Family` entity is stored in the `family` table with a required
 name and creation/update timestamps. It has no relationships to other entities
 yet. Apply migration `0005_add_family` to create the table.
 
+The independent `Market` entity is stored in the `market` table with a required
+name and creation/update timestamps. It has no relationships to other entities
+yet. Apply migration `0006_add_market` to create the table.
+
 ## 📋 Pydantic schemas
 
 Each schema class is in its own module. `GroceryCreate` and `GroceryResponse`
@@ -302,6 +306,7 @@ the entities with SQLAlchemy's metadata:
 from .family import Family
 from .grocery import Grocery
 from .grocery_item import GroceryItem
+from .market import Market
 ```
 
 ## 📝 .env
@@ -387,6 +392,11 @@ upgrade the schema. Create future revisions with
 | GET    | `/families/{id}` | Get family by ID   |
 | PUT    | `/families/{id}` | Update family      |
 | DELETE | `/families/{id}` | Delete family      |
+| POST   | `/markets/`      | Create market      |
+| GET    | `/markets/`      | List markets       |
+| GET    | `/markets/{id}`  | Get market by ID   |
+| PUT    | `/markets/{id}`  | Update market      |
+| DELETE | `/markets/{id}`  | Delete market      |
 | GET    | `/groceries/{id}/items/` | List its grocery items |
 | POST   | `/groceries/{id}/items/` | Add a grocery item |
 | GET    | `/groceries/{id}/items/{item_id}` | Get an item |
@@ -454,20 +464,23 @@ npm run preview
 
 ### Frontend organization and behavior
 
-- `src/types/grocery.ts` and `src/types/family.ts` define the entity models
-  and API payload types. Grocery items have a required `grocery_id`
-  relationship; Family is currently independent.
-- `src/services/groceries.ts` and `src/services/families.ts` contain typed
-  CRUD functions. `src/services/api.ts` builds request URLs from
-  `import.meta.env.VITE_API_BASE_URL` and reports API errors.
+- `src/types/grocery.ts`, `src/types/family.ts`, and `src/types/market.ts`
+  define the entity models and API payload types. Grocery items have a required
+  `grocery_id` relationship; Family and Market are currently independent.
+- `src/services/groceries.ts`, `src/services/families.ts`, and
+  `src/services/markets.ts` contain typed CRUD functions. `src/services/api.ts`
+  builds request URLs from `import.meta.env.VITE_API_BASE_URL` and reports API
+  errors.
 - `src/App.vue` provides the shared app bar, theme toggle, and routed page
   outlet. `src/components/GroceriesPage.vue` is the grocery list;
   `src/components/GroceryEditPage.vue` edits a grocery and its related items.
   `src/components/FamiliesPage.vue` and `src/components/FamilyEditPage.vue`
-  provide Family CRUD.
+  provide Family CRUD. `src/components/MarketsPage.vue` and
+  `src/components/MarketEditPage.vue` provide Market CRUD.
 - Vue Router serves groceries at `/groceries` and `/groceries/{grocery_id}`,
-  and families at `/families` and `/families/{family_id}`. The navigation menu
-  links between the sections and provides a back action.
+  families at `/families` and `/families/{family_id}`, and markets at `/markets`
+  and `/markets/{market_id}`. The navigation menu links between the sections
+  and provides a back action.
 - The header button switches between light and dark themes and remembers the
   selected theme.
 

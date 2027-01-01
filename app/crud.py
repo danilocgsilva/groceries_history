@@ -1,12 +1,14 @@
 from sqlalchemy.orm import Session
 
-from .models import Family, Grocery, GroceryItem
+from .models import Family, Grocery, GroceryItem, Market
 from .schemas.family_create import FamilyCreate
 from .schemas.family_update import FamilyUpdate
 from .schemas.grocery_create import GroceryCreate
 from .schemas.grocery_item_create import GroceryItemCreate
 from .schemas.grocery_item_update import GroceryItemUpdate
 from .schemas.grocery_update import GroceryUpdate
+from .schemas.market_create import MarketCreate
+from .schemas.market_update import MarketUpdate
 
 
 def get_family(db: Session, family_id: int) -> Family | None:
@@ -47,6 +49,48 @@ def delete_family(db: Session, family_id: int) -> bool:
     if db_family is None:
         return False
     db.delete(db_family)
+    db.commit()
+    return True
+
+
+def get_market(db: Session, market_id: int) -> Market | None:
+    return db.query(Market).filter(Market.id == market_id).first()
+
+
+def get_markets(db: Session) -> list[Market]:
+    return db.query(Market).order_by(Market.id).all()
+
+
+def create_market(db: Session, market: MarketCreate) -> Market:
+    db_market = Market(**market.model_dump())
+    db.add(db_market)
+    db.commit()
+    db.refresh(db_market)
+    return db_market
+
+
+def update_market(
+    db: Session,
+    market_id: int,
+    market: MarketUpdate,
+) -> Market | None:
+    db_market = get_market(db, market_id)
+    if db_market is None:
+        return None
+
+    for field, value in market.model_dump(exclude_unset=True).items():
+        setattr(db_market, field, value)
+
+    db.commit()
+    db.refresh(db_market)
+    return db_market
+
+
+def delete_market(db: Session, market_id: int) -> bool:
+    db_market = get_market(db, market_id)
+    if db_market is None:
+        return False
+    db.delete(db_market)
     db.commit()
     return True
 

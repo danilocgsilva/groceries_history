@@ -24,6 +24,7 @@ async function toggleTheme() {
           <nav class="d-none d-md-flex align-center ga-1" aria-label="Main navigation">
             <v-btn :to="{ name: 'groceries' }" exact variant="text">Groceries</v-btn>
             <v-btn :to="{ name: 'families' }" exact variant="text">Families</v-btn>
+            <v-btn :to="{ name: 'markets' }" exact variant="text">Markets</v-btn>
           </nav>
           <v-menu>
             <template #activator="{ props: menuProps }">
@@ -45,6 +46,11 @@ async function toggleTheme() {
                 :to="{ name: 'families' }"
                 prepend-icon="mdi-account-group-outline"
                 title="Families"
+              />
+              <v-list-item
+                :to="{ name: 'markets' }"
+                prepend-icon="mdi-store-outline"
+                title="Markets"
               />
             </v-list>
           </v-menu>
