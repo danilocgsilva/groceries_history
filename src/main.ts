@@ -31,6 +31,7 @@ import {
   VProgressCircular,
   VRow,
   VSheet,
+  VTextarea,
   VTextField,
   VTooltip,
 } from 'vuetify/components'
@@ -65,6 +66,7 @@ const vuetify = createVuetify({
     VProgressCircular,
     VRow,
     VSheet,
+    VTextarea,
     VTextField,
     VTooltip,
   },

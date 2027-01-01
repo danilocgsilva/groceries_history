@@ -125,8 +125,9 @@ name and creation/update timestamps. It has no relationships to other entities
 yet. Apply migration `0005_add_family` to create the table.
 
 The independent `Market` entity is stored in the `market` table with a required
-name and creation/update timestamps. It has no relationships to other entities
-yet. Apply migration `0006_add_market` to create the table.
+name, an optional description, and creation/update timestamps. It has no
+relationships to other entities yet. Apply migrations `0006_add_market` and
+`0007_add_market_description` to create and update the table.
 
 ## 📋 Pydantic schemas
 

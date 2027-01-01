@@ -3,7 +3,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { createMarket, deleteMarket, getMarkets } from '../services/markets'
-import type { Market, MarketInput } from '../types/market'
+import type { Market } from '../types/market'
 
 const router = useRouter()
 const markets = ref<Market[]>([])
@@ -11,7 +11,7 @@ const loading = ref(true)
 const saving = ref(false)
 const deletingId = ref<number | null>(null)
 const error = ref('')
-const form = reactive<MarketInput>({ name: '' })
+const form = reactive({ name: '', description: '' })
 
 async function loadMarkets() {
   loading.value = true
@@ -35,9 +35,11 @@ async function saveMarket() {
   saving.value = true
   error.value = ''
   try {
-    const created = await createMarket({ name })
+    const description = form.description.trim() || null
+    const created = await createMarket({ name, description })
     markets.value = [...markets.value, created]
     form.name = ''
+    form.description = ''
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Unable to save this market.'
   } finally {
@@ -152,6 +154,9 @@ onMounted(loadMarkets)
                 class="grocery-row px-5 px-md-6"
               >
                 <v-list-item-title class="font-weight-medium">{{ market.name }}</v-list-item-title>
+                <v-list-item-subtitle v-if="market.description">
+                  {{ market.description }}
+                </v-list-item-subtitle>
                 <template #append>
                   <div class="d-flex align-center ga-1">
                     <v-btn
@@ -203,6 +208,15 @@ onMounted(loadMarkets)
                 name="name"
                 prepend-inner-icon="mdi-store-outline"
                 required
+                variant="outlined"
+              />
+              <v-textarea
+                v-model="form.description"
+                auto-grow
+                label="Description (optional)"
+                name="description"
+                prepend-inner-icon="mdi-text-box-outline"
+                rows="2"
                 variant="outlined"
               />
               <v-btn

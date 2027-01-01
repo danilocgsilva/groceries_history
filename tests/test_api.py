@@ -81,18 +81,35 @@ def test_market_crud():
     created = response.json()
     market_id = created["id"]
     assert created["name"] == "Fresh Mart"
+    assert created["description"] is None
 
     assert client.get("/markets/").json() == [created]
     assert client.get(f"/markets/{market_id}").json() == created
     assert client.post("/markets/", json={"name": "", "extra": "no"}).status_code == 422
 
-    updated = client.put(f"/markets/{market_id}", json={"name": "Corner Market"})
+    updated = client.put(
+        f"/markets/{market_id}",
+        json={"name": "Corner Market", "description": "Open late on weekends"},
+    )
     assert updated.status_code == 200
     assert updated.json()["name"] == "Corner Market"
+    assert updated.json()["description"] == "Open late on weekends"
+
+    cleared = client.put(f"/markets/{market_id}", json={"description": None})
+    assert cleared.status_code == 200
+    assert cleared.json()["name"] == "Corner Market"
+    assert cleared.json()["description"] is None
 
     assert client.delete(f"/markets/{market_id}").status_code == 204
     assert client.get(f"/markets/{market_id}").status_code == 404
     assert client.delete(f"/markets/{market_id}").status_code == 404
+
+    with_description = client.post(
+        "/markets/",
+        json={"name": "Farmers Market", "description": "Saturday mornings"},
+    )
+    assert with_description.status_code == 201
+    assert with_description.json()["description"] == "Saturday mornings"
 
 
 def test_create_and_read_grocery():

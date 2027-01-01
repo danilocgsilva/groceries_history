@@ -9,6 +9,7 @@ const props = defineProps<{ marketId: number }>()
 const router = useRouter()
 const market = ref<Market | null>(null)
 const marketName = ref('')
+const marketDescription = ref('')
 const loading = ref(true)
 const saving = ref(false)
 const error = ref('')
@@ -19,6 +20,7 @@ async function loadMarket() {
   try {
     market.value = await getMarket(props.marketId)
     marketName.value = market.value.name
+    marketDescription.value = market.value.description ?? ''
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Unable to load this market.'
   } finally {
@@ -40,8 +42,10 @@ async function saveMarket() {
   saving.value = true
   error.value = ''
   try {
-    market.value = await updateMarket(props.marketId, { name })
+    const description = marketDescription.value.trim() || null
+    market.value = await updateMarket(props.marketId, { name, description })
     marketName.value = market.value.name
+    marketDescription.value = market.value.description ?? ''
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Unable to save this market.'
   } finally {
@@ -82,7 +86,7 @@ watch(
     </div>
 
     <v-card v-else-if="market" class="panel-card" max-width="560" rounded="xl">
-      <v-card-title class="pa-5 pa-md-6">Market name</v-card-title>
+      <v-card-title class="pa-5 pa-md-6">Market details</v-card-title>
       <v-divider />
       <v-card-text class="pa-5 pa-md-6">
         <v-form class="grocery-form" @submit.prevent="saveMarket">
@@ -93,6 +97,14 @@ watch(
             maxlength="100"
             name="name"
             required
+            variant="outlined"
+          />
+          <v-textarea
+            v-model="marketDescription"
+            auto-grow
+            label="Description (optional)"
+            name="description"
+            rows="3"
             variant="outlined"
           />
           <v-btn
