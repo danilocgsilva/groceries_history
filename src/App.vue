@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterView } from 'vue-router'
 import { useTheme } from 'vuetify'
 
 const theme = useTheme()
@@ -19,13 +19,7 @@ async function toggleTheme() {
 <template>
   <v-app>
     <v-app-bar color="background" flat height="76">
-      <v-container class="page-container d-flex align-center justify-space-between">
-        <RouterLink class="brand-link" to="/groceries" aria-label="Grocer home">
-          <v-avatar color="primary" size="38">
-            <v-icon icon="mdi-leaf" color="white" />
-          </v-avatar>
-          <span class="text-h6 font-weight-bold">grocer<span class="text-primary">.</span></span>
-        </RouterLink>
+      <v-container class="page-container d-flex align-center">
         <div class="d-flex align-center ga-2">
           <nav class="d-none d-md-flex align-center ga-1" aria-label="Main navigation">
             <v-btn :to="{ name: 'groceries' }" exact variant="text">Groceries</v-btn>

@@ -17,14 +17,6 @@ body {
   max-width: 1120px;
 }
 
-.brand-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: inherit;
-  text-decoration: none;
-}
-
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(250px, 0.62fr);
